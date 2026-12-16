@@ -1,0 +1,48 @@
+name: Deploy Meet MO portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "meet-mo-portfolio-professional-capabilities.zip"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare portfolio site
+        run: |
+          test -f meet-mo-portfolio-professional-capabilities.zip
+          rm -rf _site /tmp/meet-mo-source
+          mkdir -p _site /tmp/meet-mo-source
+          unzip -q meet-mo-portfolio-professional-capabilities.zip -d /tmp/meet-mo-source
+          SOURCE_DIR="$(find /tmp/meet-mo-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$SOURCE_DIR"
+          cp -a "$SOURCE_DIR"/. _site/
+          test -f _site/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
