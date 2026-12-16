@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "meet-mo-portfolio-professional-capabilities.zip"
+      - "*.zip"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -26,10 +26,11 @@ jobs:
 
       - name: Prepare portfolio site
         run: |
-          test -f meet-mo-portfolio-professional-capabilities.zip
+          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)"
+          test -n "$ZIP_FILE"
           rm -rf _site /tmp/meet-mo-source
           mkdir -p _site /tmp/meet-mo-source
-          unzip -q meet-mo-portfolio-professional-capabilities.zip -d /tmp/meet-mo-source
+          unzip -q "$ZIP_FILE" -d /tmp/meet-mo-source
           SOURCE_DIR="$(find /tmp/meet-mo-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           test -n "$SOURCE_DIR"
           cp -a "$SOURCE_DIR"/. _site/
